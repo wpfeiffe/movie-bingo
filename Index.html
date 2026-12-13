@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Hallmark Movie Bingo</title>
+	<style>
+		:root {
+			--bg-gradient: linear-gradient(135deg, #fff0f3 0%, #ffe3e8 50%, #e6f4f1 100%);
+			--card-bg: #ffffff;
+			--primary: #c9184a;
+			--primary-dark: #a4133c;
+			--accent-green: #2d6a4f;
+			--accent-green-dark: #1b4332;
+			--gold: #d4af37;
+			--text-main: #2b2d42;
+			--text-muted: #5c6274;
+			--cell-border: #f4acb7;
+			--cell-hover: #fff5f7;
+			--shadow: 0 12px 30px rgba(201, 24, 74, 0.12);
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+			background: var(--bg-gradient);
+			color: var(--text-main);
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			padding: 24px 16px;
+		}
+
+		.container {
+			width: 100%;
+			max-width: 720px;
+			background: var(--card-bg);
+			border-radius: 24px;
+			padding: 28px 24px;
+			box-shadow: var(--shadow);
+			border: 2px solid #ffccd5;
+			text-align: center;
+		}
+
+		header {
+			margin-bottom: 20px;
+		}
+
+		.badge {
+			display: inline-block;
+			background: #ffccd5;
+			color: var(--primary-dark);
+			font-size: 0.75rem;
+			font-weight: 800;
+			letter-spacing: 1.5px;
+			text-transform: uppercase;
+			padding: 4px 12px;
+			border-radius: 999px;
+			margin-bottom: 8px;
+		}
+
+		h1 {
+			font-family: Georgia, "Times New Roman", serif;
+			font-size: clamp(1.8rem, 4vw, 2.6rem);
+			color: var(--primary);
+			letter-spacing: -0.5px;
+			margin-bottom: 6px;
+		}
+
+		.subtitle {
+			color: var(--text-muted);
+			font-size: 0.95rem;
+		}
+
+		.win-banner {
+			display: none;
+			background: linear-gradient(90deg, var(--accent-green), #40916c);
+			color: #ffffff;
+			padding: 14px 20px;
+			border-radius: 14px;
+			margin-bottom: 18px;
+			font-weight: 700;
+			font-size: 1.15rem;
+			box-shadow: 0 6px 16px rgba(45, 106, 79, 0.25);
+			animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+		}
+
+		.win-banner.visible {
+			display: block;
+		}
+
+		@keyframes popIn {
+			0% {
+				transform: scale(0.9);
+				opacity: 0;
+			}
+
+			100% {
+				transform: scale(1);
+				opacity: 1;
+			}
+		}
+
+		.bingo-grid {
+			display: grid;
+			grid-template-columns: repeat(5, 1fr);
+			gap: 10px;
+			margin-bottom: 22px;
+		}
+
+		.cell {
+			aspect-ratio: 1 / 1;
+			background-color: #ffffff;
+			color: var(--text-main);
+			border: 2px solid var(--cell-border);
+			border-radius: 14px;
+			padding: 8px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			font-size: clamp(0.68rem, 1.8vw, 0.88rem);
+			font-weight: 600;
+			line-height: 1.25;
+			cursor: pointer;
+			user-select: none;
+			transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+			overflow-wrap: break-word;
+			word-break: break-word;
+		}
+
+		.cell:hover {
+			background-color: var(--cell-hover);
+			transform: translateY(-2px);
+			box-shadow: 0 4px 10px rgba(201, 24, 74, 0.1);
+		}
+
+		.cell:active {
+			transform: scale(0.97);
+		}
+
+		/* Inverted selection state */
+		.cell.selected {
+			background-color: var(--primary);
+			color: #ffffff;
+			border-color: var(--primary-dark);
+			box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.15);
+		}
+
+		.cell.selected:hover {
+			background-color: var(--primary-dark);
+		}
+
+		/* Highlight winning line cells */
+		.cell.winning-cell {
+			background-color: var(--accent-green);
+			border-color: var(--accent-green-dark);
+			color: #ffffff;
+			animation: pulseWin 1.2s infinite alternate;
+		}
+
+		@keyframes pulseWin {
+			from {
+				transform: scale(1);
+			}
+
+			to {
+				transform: scale(1.03);
+			}
+		}
+
+		.crown-icon {
+			width: 44%;
+			height: 44%;
+			max-width: 46px;
+			max-height: 46px;
+			margin-bottom: 4px;
+			fill: var(--gold);
+			transition: fill 0.2s ease;
+		}
+
+		.cell.selected .crown-icon {
+			fill: #ffe066;
+		}
+
+		.free-label {
+			font-size: 0.7rem;
+			font-weight: 800;
+			letter-spacing: 1px;
+			text-transform: uppercase;
+		}
+
+		.controls {
+			display: flex;
+			justify-content: center;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		button {
+			border: none;
+			border-radius: 999px;
+			padding: 12px 22px;
+			font-size: 0.92rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+		}
+
+		button:active {
+			transform: scale(0.97);
+		}
+
+		button.reset-btn {
+			background-color: var(--text-main);
+			color: #ffffff;
+		}
+
+		button.reset-btn:hover {
+			background-color: var(--primary);
+			transform: translateY(-1px);
+		}
+
+		button.shuffle-btn {
+			background-color: #ffffff;
+			color: var(--primary);
+			border: 2px solid var(--primary);
+		}
+
+		button.shuffle-btn:hover {
+			background-color: #fff0f3;
+			transform: translateY(-1px);
+		}
+
+		button.restore-btn {
+			background-color: #f8f9fa;
+			color: var(--text-main);
+			border: 2px solid #dee2e6;
+		}
+
+		button.restore-btn:hover {
+			border-color: var(--text-main);
+			background-color: #e9ecef;
+			transform: translateY(-1px);
+		}
+
+		@media (max-width: 520px) {
+			.container {
+				padding: 18px 12px;
+			}
+
+			.bingo-grid {
+				gap: 6px;
+			}
+
+			.cell {
+				padding: 4px;
+				border-radius: 10px;
+				font-size: 0.64rem;
+			}
+
+			button {
+				padding: 10px 16px;
+				font-size: 0.85rem;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<main class="container">
+		<header>
+			<div class="badge">✨ Cozy Watch Party Edition ✨</div>
+			<h1>Hallmark Movie Bingo</h1>
+			<p class="subtitle">Click a trope as it happens on screen. Get 5 in a row to win!</p>
+		</header>
+
+		<div id="winBanner" class="win-banner" role="alert">
+			🎄 BINGO! You found true small-town holiday love! 👑
+		</div>
+
+		<div id="bingoGrid" class="bingo-grid" aria-label="Hallmark Movie Bingo Card"></div>
+
+		<div class="controls">
+			<button id="resetBtn" class="reset-btn" type="button">Reset Card</button>
+			<button id="shuffleBtn" class="shuffle-btn" type="button">Shuffle Card</button>
+			<button id="restoreBtn" class="restore-btn" type="button">Restore Original Order</button>
+		</div>
+	</main>
+
+	<script>
+		const defaultCellValues = [
+			"City girl returns to small town",
+			"Enemies to lovers",
+			"Advice from a random old person",
+			"Fashion montage",
+			"Possibly gay love interest",
+			"Hallmark girls family has their own business",
+			"Miscommunication",
+			"Royalty-free be role",
+			"Dead spouse or parent",
+			"Snow",
+			"Small town festival",
+			"Evil big corporation or executive",
+			"CROWN_CENTER",
+			"Hall Mark girl has to choose between job or man",
+			"Baking",
+			"Love interest is “country”",
+			"Montage (your choice)",
+			"End of movie kiss",
+			"Big scarves",
+			"Meddling family members",
+			"Someone who isn’t white",
+			"Random child gets involved",
+			"Lacey Chabert",
+			"Local business at risk of closing",
+			"Twinkling magic sound effect"
+		];
+
+		const CENTER_INDEX = 12;
+
+		const winningLines = [
+			new Array(0, 1, 2, 3, 4),
+			new Array(5, 6, 7, 8, 9),
+			new Array(10, 11, 12, 13, 14),
+			new Array(15, 16, 17, 18, 19),
+			new Array(20, 21, 22, 23, 24),
+			new Array(0, 5, 10, 15, 20),
+			new Array(1, 6, 11, 16, 21),
+			new Array(2, 7, 12, 17, 22),
+			new Array(3, 8, 13, 18, 23),
+			new Array(4, 9, 14, 19, 24),
+			new Array(0, 6, 12, 18, 24),
+			new Array(4, 8, 12, 16, 20)
+		];
+
+		const gridEl = document.getElementById("bingoGrid");
+		const winBannerEl = document.getElementById("winBanner");
+		const resetBtn = document.getElementById("resetBtn");
+		const shuffleBtn = document.getElementById("shuffleBtn");
+		const restoreBtn = document.getElementById("restoreBtn");
+
+		let currentCells = defaultCellValues.slice();
+		const selectedState = new Array(25).fill(false);
+
+		const crownSVG = '<svg class="crown-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20v2H2v-2zm1.5-11.5L7 11l5-7 5 7 3.5-3.5L19 17H5L3.5 7.5z"/></svg><span class="free-label">Free</span>';
+
+		function resetSelectionsWithCenterFree() {
+			selectedState.fill(false);
+			selectedState[CENTER_INDEX] = true;
+		}
+
+		function buildBoard() {
+			gridEl.innerHTML = "";
+			currentCells.forEach(function(text, index) {
+				const cell = document.createElement("div");
+				cell.className = "cell";
+				cell.setAttribute("role", "button");
+				cell.setAttribute("tabindex", "0");
+				cell.dataset.index = index;
+
+				if (index === CENTER_INDEX || text === "CROWN_CENTER") {
+					cell.innerHTML = crownSVG;
+					cell.setAttribute("aria-label", "Free Center Crown Cell");
+				} else {
+					cell.textContent = text;
+				}
+
+				cell.addEventListener("click", function() {
+					toggleCell(index);
+				});
+				cell.addEventListener("keydown", function(e) {
+					if (e.key === "Enter" || e.key === " ") {
+						e.preventDefault();
+						toggleCell(index);
+					}
+				});
+
+				gridEl.appendChild(cell);
+			});
+			updateBoardUI();
+		}
+
+		function toggleCell(index) {
+			selectedState[index] = !selectedState[index];
+			updateBoardUI();
+		}
+
+		function updateBoardUI() {
+			const cells = gridEl.querySelectorAll(".cell");
+			const winningIndices = new Set();
+
+			for (let i = 0; i < winningLines.length; i++) {
+				const line = winningLines[i];
+				let isLineComplete = true;
+				for (let j = 0; j < line.length; j++) {
+					if (!selectedState[line[j]]) {
+						isLineComplete = false;
+						break;
+					}
+				}
+				if (isLineComplete) {
+					for (let j = 0; j < line.length; j++) {
+						winningIndices.add(line[j]);
+					}
+				}
+			}
+
+			cells.forEach(function(cell, idx) {
+				cell.classList.toggle("selected", selectedState[idx]);
+				cell.classList.toggle("winning-cell", winningIndices.has(idx));
+				cell.setAttribute("aria-pressed", selectedState[idx]);
+			});
+
+			if (winningIndices.size > 0) {
+				winBannerEl.classList.add("visible");
+				winBannerEl.style.display = "block";
+			} else {
+				winBannerEl.classList.remove("visible");
+				winBannerEl.style.display = "none";
+			}
+		}
+
+		function shuffleOuterCells() {
+			const outerItems = defaultCellValues.filter(function(_, idx) {
+				return idx !== CENTER_INDEX;
+			});
+
+			for (let i = outerItems.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				const temp = outerItems[i];
+				outerItems[i] = outerItems[j];
+				outerItems[j] = temp;
+			}
+
+			outerItems.splice(CENTER_INDEX, 0, "CROWN_CENTER");
+			currentCells = outerItems;
+
+			resetSelectionsWithCenterFree();
+			buildBoard();
+		}
+
+		function restoreOriginalOrder() {
+			currentCells = defaultCellValues.slice();
+			resetSelectionsWithCenterFree();
+			buildBoard();
+		}
+
+		resetBtn.addEventListener("click", function() {
+			resetSelectionsWithCenterFree();
+			updateBoardUI();
+		});
+
+		shuffleBtn.addEventListener("click", shuffleOuterCells);
+		restoreBtn.addEventListener("click", restoreOriginalOrder);
+
+		resetSelectionsWithCenterFree();
+		buildBoard();
+	</script>
+</body>
+
+</html>
