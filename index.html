@@ -114,7 +114,22 @@
 			display: grid;
 			grid-template-columns: repeat(5, 1fr);
 			gap: 10px;
+		}
+
+		.bingo-grid-scroll {
+			max-width: 100%;
+			overflow-x: auto;
 			margin-bottom: 22px;
+			-webkit-overflow-scrolling: touch;
+		}
+
+		.bingo-grid-scroll:focus-visible {
+			outline: 3px solid var(--primary);
+			outline-offset: 3px;
+		}
+
+		.scroll-hint {
+			display: none;
 		}
 
 		.cell {
@@ -295,7 +310,15 @@
 			}
 
 			.bingo-grid {
+				min-width: 480px;
 				gap: 6px;
+			}
+
+			.scroll-hint {
+				display: block;
+				margin: -12px 0 18px;
+				color: var(--text-muted);
+				font-size: 0.8rem;
 			}
 
 			.cell {
@@ -336,7 +359,10 @@
 			🎄 BINGO! You found true small-town holiday love! 👑
 		</div>
 
-		<div id="bingoGrid" class="bingo-grid" aria-label="Hallmark Movie Bingo Card"></div>
+		<div class="bingo-grid-scroll" role="region" aria-label="Bingo card, horizontally scrollable" tabindex="0">
+			<div id="bingoGrid" class="bingo-grid" aria-label="Hallmark Movie Bingo Card"></div>
+		</div>
+		<p class="scroll-hint">Swipe horizontally to see the full card.</p>
 
 		<div class="controls">
 			<button id="resetBtn" class="reset-btn" type="button">Reset Card</button>
